@@ -1,17 +1,82 @@
+// ===== Typing Effect =====
+const typingText = document.querySelector('.typing-text');
+if (typingText) {
+  const text = "Hello, I'm ";
+  let i = 0;
+  function type() {
+    if (i < text.length) {
+      typingText.textContent += text.charAt(i);
+      i++;
+      setTimeout(type, 80);
+    } else {
+      setTimeout(() => {
+        typingText.textContent = '';
+        i = 0;
+        type();
+      }, 3000);
+    }
+  }
+  setTimeout(type, 500);
+}
+
+// ===== Scroll Progress Bar =====
+const scrollProgress = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop;
+  const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+  if (scrollProgress) scrollProgress.style.width = progress + '%';
+});
+
+// ===== Back to Top Button =====
+const backToTop = document.getElementById('backToTop');
+window.addEventListener('scroll', () => {
+  if (backToTop) {
+    backToTop.classList.toggle('visible', window.scrollY > 500);
+  }
+});
+backToTop?.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ===== Active Nav Link on Scroll =====
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+function highlightNav() {
+  const scrollY = window.scrollY;
+  sections.forEach((section, index) => {
+    const top = section.offsetTop - 150;
+    const height = section.offsetHeight;
+    const id = section.getAttribute('id');
+    if (scrollY >= top && scrollY < top + height) {
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + id) link.classList.add('active');
+      });
+    }
+  });
+  if (scrollY < 300) {
+    navLinks.forEach(link => link.classList.remove('active'));
+  }
+}
+
+window.addEventListener('scroll', highlightNav);
+window.addEventListener('load', highlightNav);
+
 // ===== Mobile Navigation Toggle =====
 const navToggle = document.querySelector('.nav-toggle');
-const navLinks = document.querySelector('.nav-links');
+const navLinksEl = document.querySelector('.nav-links');
 
 navToggle?.addEventListener('click', () => {
   navToggle.classList.toggle('active');
-  navLinks.classList.toggle('active');
+  navLinksEl.classList.toggle('active');
 });
 
-// Close nav when clicking a link
-navLinks?.querySelectorAll('a').forEach(link => {
+navLinksEl?.querySelectorAll('a').forEach(link => {
   link.addEventListener('click', () => {
-    navToggle.classList.remove('active');
-    navLinks.classList.remove('active');
+    navToggle?.classList.remove('active');
+    navLinksEl?.classList.remove('active');
   });
 });
 
@@ -50,8 +115,10 @@ window.addEventListener('scroll', updateNavBackground);
 // ===== Smooth scroll for anchor links =====
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function (e) {
+    const href = this.getAttribute('href');
+    if (href === '#') return;
     e.preventDefault();
-    const target = document.querySelector(this.getAttribute('href'));
+    const target = document.querySelector(href);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
